@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>셀러 대시보드</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#191c27;--sub:#646c7c;--line:#e6e8ef;--paper:#f6f7fa;--accent:#e73360;--pink:#fff0f4;--green:#087968;--rail:212px;--gap:20px;--pad:23px}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 Arial,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums;word-break:keep-all}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}button,a,select{cursor:pointer;touch-action:manipulation}button,a{transition:background-color .16s,color .16s,border-color .16s;text-decoration:none}button{padding:0;border:0;background:none}a{color:inherit}button:active{transform:scale(.985)}:focus-visible{outline:3px solid #247eaa;outline-offset:2px}h1,h2,h3,p,dl,dd{margin:0}h1{font-size:26px;letter-spacing:-.055em}h2{font-size:17px;letter-spacing:-.04em}h3{font-size:14px}small,.muted{color:var(--sub)}small{font-size:12px}svg{display:block}.icon{width:19px;height:19px;flex:none}.flex,.between,.btn,.square,nav a,.user,.tag{display:flex;align-items:center;gap:9px}.between{justify-content:space-between}.square,.btn{justify-content:center;border-radius:9px;min-height:38px}.square{width:38px;flex:none}.square:hover,nav a:hover,.link:hover,.btn:hover{background:#eff1f5}.btn{font-weight:600;padding:0 14px;border:1px solid #dfe2ea;background:white;font-size:13px}.btn .icon,.link .icon{width:16px;height:16px}.primary,.primary:hover{background:var(--ink);color:white;border-color:transparent}.primary:hover{background:#393e4e}.link{font-size:13px;color:#535a69;padding:7px 8px;border-radius:7px;gap:2px;font-weight:600}.mobile,.compact{display:none}
+#rail{position:fixed;inset:0 auto 0 0;width:var(--rail);border-right:1px solid var(--line);background:white;padding:26px 15px 20px;display:flex;flex-direction:column;overflow:auto}.mast{font-size:19px;letter-spacing:-.05em;padding-left:9px;gap:11px}.mast .square{background:var(--ink);color:white;min-height:33px;width:33px}.mast .icon{width:21px;height:21px}.seller{position:relative;display:flex;align-items:center;gap:10px;border:1px solid #dadee6;border-radius:11px;padding:10px 11px;margin:30px 0 9px;background:#fff;box-shadow:0 2px 4px #18203f05}.seller:hover{border-color:#9097a8}.seller:focus-within{outline:2px solid #247eaa}.seller small{display:block;font-size:11px}.seller strong{font-size:14px}.seller>.icon{margin-left:auto;width:16px}.seller select{position:absolute;inset:0;width:100%;height:100%;opacity:0}.store{color:#bd3355;background:#ffe6ed;border-radius:9px;display:grid;place-items:center;width:34px;height:34px}nav{padding-bottom:32px}nav p{font-size:12px;color:var(--sub);margin:27px 13px 9px}nav a{color:#555e70;padding:12px 13px;gap:12px;font-weight:600;border-radius:9px;margin-bottom:4px}nav a[aria-current]{color:#cb204a;background:var(--pink)}.counter{margin-left:auto;border-radius:6px;padding:0 7px;background:#edf0f5;color:#495268;font-size:12px;line-height:21px}.foot{margin-top:auto;color:var(--sub);padding:0 8px;font-size:13px}.foot button{padding:10px 3px;width:100%;gap:11px}.foot button:hover{color:var(--ink)}.demo{margin-top:13px;padding:19px 2px 0;border-top:1px solid var(--line);font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#17ab92;display:inline-block}
+main{margin-left:var(--rail)}.wrap{padding:29px clamp(21px,2.4vw,44px) 50px;max-width:1620px;margin:auto}header{margin-bottom:23px}.toolbar{gap:16px}.dates{font-size:13px;color:#4e5565;letter-spacing:0}.dates .icon{width:16px}.seg{display:flex;background:#e9ecf2;border-radius:9px;padding:4px;gap:3px}.seg button{min-height:29px;padding:0 13px;font-size:13px;border-radius:6px;color:#555f70}.seg button:hover{background:#ffffff70}.seg [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #2229431a;font-weight:bold}
+.box{border:1px solid var(--line);background:white;border-radius:16px;box-shadow:0 2px 4px #1c254303;min-width:0}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:var(--gap)}.kpi{text-align:left;padding:18px 19px 16px;position:relative;overflow:hidden}.kpi:hover{border-color:#afb4c0}.kpi[aria-pressed=true]{border-color:#f48ba3;box-shadow:inset 0 0 0 .5px #f48ba3}.kpi .flex{color:#50596b;font-weight:600;font-size:13px;gap:7px}.kpi .icon{width:17px;height:17px;color:var(--tone)}.value{display:block;margin:9px 0 7px;font-size:clamp(21px,1.95vw,32px);letter-spacing:-.045em;line-height:1.25}.delta{font-size:12px;display:inline-flex;align-items:center;font-weight:bold;letter-spacing:0;gap:4px;color:var(--green)}.delta.neg{color:#ca3c4d}.kpi .delta{background:#e7f8f3;padding:2px 7px;border-radius:6px}.kpi .neg{background:#fff0ed}.spark{position:absolute;bottom:14px;right:16px;width:40%;max-width:122px;height:35px}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,365px);align-items:start;gap:var(--gap)}.stack{display:grid;gap:var(--gap);min-width:0}.chart{padding:var(--pad)}.legend{font-size:12px;color:var(--sub);gap:16px}.legend span{gap:6px}.swatch{width:18px;border-top:3px solid #ee426c;border-radius:1px}.past{border-top:2px dashed #159f9e}.plot{height:200px;margin:29px 16px 29px 51px;position:relative;touch-action:pan-y;cursor:crosshair}.gridline{position:absolute;width:100%;border-top:1px dashed #e3e6ed}.gridline:first-child{border-top-style:solid}.gridline span,.tick{position:absolute;white-space:nowrap;font-size:11px;color:var(--sub);letter-spacing:0}.gridline span{right:calc(100% + 12px);transform:translateY(-55%)}.tick{top:calc(100% + 11px);transform:translateX(-50%)}.plot svg{position:absolute;width:100%;height:100%;inset:0;overflow:visible}.probe{position:absolute;top:0;bottom:0;border-left:1px dashed #a3a8b6;pointer-events:none}.probe i{position:absolute;left:-1px;width:11px;height:11px;transform:translate(-50%,50%);border-radius:100%;border:2px solid white;background:#ee426c;box-shadow:0 0 0 3px #ee426c29}.tip{position:absolute;padding:10px 12px;border-radius:9px;background:#232633;color:white;top:6px;pointer-events:none;font-size:12px;line-height:1.8;width:max-content;max-width:calc(100% + 16px);box-shadow:0 5px 14px #1c25431f;letter-spacing:0}.tip small{color:#c9ceda}.tip .between{gap:14px}
+.listhead{padding:15px var(--pad);min-height:64px;flex-wrap:wrap}.listhead .link{margin-right:-8px}.listhead .muted{font-size:12px}.row{display:grid;grid-template-columns:minmax(132px,1.6fr) 1.2fr .7fr .85fr .95fr 16px;align-items:center;gap:10px;text-align:right;font-size:13px;padding:0 var(--pad);min-height:61px;width:100%;border-top:1px solid #eff0f4}.row>:first-child{text-align:left}.row.head{background:#f8f9fc;color:var(--sub);font-size:12px;min-height:37px;border:0}.row:last-child{border-radius:0 0 15px 15px}.row .icon{width:16px;color:#9399a8}.row:hover:not(.head){background:#f7f9fa}.row[aria-pressed=true],.row[aria-pressed=true]:hover{background:#fff4f7;box-shadow:inset 3px 0 var(--accent)}.row[aria-pressed=true] .icon{color:var(--accent)}.row .delta{justify-self:end}.user{gap:10px}.avatar{width:35px;height:35px;border-radius:50%;flex:none}.user small{display:block;font-size:11px}.user b{font-size:14px}.amount{letter-spacing:-.015em}.tools{display:flex;gap:9px;flex-wrap:wrap}.tools label{border:1px solid #c6cad5;border-radius:8px;padding:0 10px;gap:6px;flex:1}.tools label:focus-within{outline:2px solid #247eaa}.tools input{border:none;outline:none;width:130px;height:36px;font-size:13px}.tools .icon{width:16px;color:var(--sub)}select{background:white;padding:0 8px;min-height:36px;border:1px solid #c6cad5;border-radius:8px;font-size:13px}.empty{text-align:center;padding:56px 15px;color:var(--sub)}.empty .btn{width:fit-content;margin:18px auto 0}
+.detail{position:sticky;top:16px;overflow:hidden}.detailtop{padding:16px var(--pad) 0;position:relative}.detailtop .square{width:32px;min-height:32px;background:#ffffffcf;border:1px solid var(--line)}.detailtop .square:hover{background:#f5f6fa}.detailtop .icon{width:16px}.portrait{position:relative;display:grid;justify-items:center;padding:9px 0 18px;gap:4px}.portrait .avatar{width:82px;height:82px;border:4px solid white;box-shadow:0 2px 8px #2c193021;margin-bottom:5px}.portrait h3{font-size:19px}.portrait p{font-size:13px;color:var(--sub)}.wash{position:absolute;inset:0 0 auto;height:112px;overflow:hidden;background:linear-gradient(112deg,#fff1ee,#ffe1ea 60%,#fce5f3)}.wash::before,.wash::after{content:'';position:absolute;border:1px solid #ffffffc9;border-radius:48%;width:113%;height:151%;top:15%;transform:rotate(-21deg);left:-8%}.wash::after{top:35%;left:-21%;transform:rotate(23deg)}.details{padding:0 var(--pad) var(--pad)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;background:#f7f8fb;padding:16px;border-radius:11px}.stats dt{color:var(--sub);font-size:12px}.stats dd{font-weight:bold;font-size:16px;letter-spacing:-.025em;margin-top:4px}.mix{padding:22px 0 18px}.strip{height:9px;border-radius:8px;display:flex;overflow:hidden;gap:3px;margin:13px 0 14px}.channel{font-size:13px;margin:8px 0;color:#4a5364}.channel b{color:var(--ink)}.channel .dot{border-radius:2px;width:9px;height:9px}.details .btn{width:100%;min-height:44px;font-size:14px}.details .primary{background:#dc2954}.details .primary:hover{background:#be1b42}.note{font-size:13px;padding:14px;background:#fff5f7;border-radius:10px;margin-bottom:17px;line-height:1.65;color:#4b4150}.note b{color:#bd2047}.progress{border-top:1px solid var(--line);padding:12px 0 16px}.progress label{display:block;margin-bottom:6px;font-size:13px}.progress select{width:100%}.breakdown{padding:var(--pad)}.breakdown .between{font-size:13px}.bar{height:8px;background:#f1f2f7;border-radius:8px;margin-top:7px}.bar div{height:100%;border-radius:8px;background:var(--accent)}.breakdown h2,.breakdown .bar:not(:last-child){margin-bottom:18px}
+dialog{border:0;border-radius:17px;padding:0;width:min(430px,93vw);color:var(--ink);max-height:94dvh}dialog::backdrop{background:#141a2b61}body:has(dialog[open]){overflow:hidden}#guide{padding:24px}#guide p{color:#555e70;margin-top:13px;line-height:1.75}#sheet,#menu{margin:0 0 0 auto;max-height:100%;height:100%;width:min(390px,100%);border-radius:0}#menu{margin:0 auto 0 0;width:min(285px,90%)}#menu #rail{position:static;width:100%;min-height:100%;padding-top:16px}#sheet .detail{position:relative;top:auto;border:0;border-radius:0}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 18px;color:white;background:#242733;border-radius:10px;font-size:13px;pointer-events:none;width:max-content;max-width:91vw;box-shadow:0 4px 12px #16191f24}.toast:empty{display:none}
+@media(min-width:1550px){:root{--rail:235px;--pad:26px}.plot{height:240px}.row{font-size:14px}}
+@media(max-width:1260px){:root{--rail:184px;--pad:17px;--gap:15px}#rail{padding-inline:11px}.kpis{gap:12px}.kpi{padding:15px}.row{gap:6px;grid-template-columns:minmax(116px,1.5fr) 1.15fr .7fr .8fr .9fr 14px}.seller{padding-inline:8px}.spark{height:27px;width:36%}.user{gap:7px}}
+@media(max-width:1120px){.columns{grid-template-columns:minmax(0,1fr)}#dock{display:none}.compact{display:flex}.wrap{padding-inline:22px}.kpi{padding:14px}.spark{right:10px}.kpis{gap:10px}}
+@media(max-width:940px){main{margin:0}body>#rail{display:none}.mobile{display:flex}.top{background:white;border-bottom:1px solid var(--line);padding:9px 18px}.top .seller{padding:4px 9px;margin:0;gap:7px}.top .store,.top small{display:none}.top strong{font-size:13px}.top .mast{font-size:17px;padding:0}.wrap{padding-top:21px}.top .square{margin-left:-6px}.seller select{min-height:0}}
+@media(max-width:730px){:root{--pad:16px;--gap:14px}.wrap{padding:18px 14px 38px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{width:100%;justify-content:space-between;gap:4px}header{flex-wrap:wrap;margin-bottom:14px;gap:12px}h1{font-size:22px}.seg button{padding:0 11px;min-height:32px}.dates{font-size:12px;gap:6px}.value{font-size:clamp(19px,4.8vw,25px)}.spark{height:24px;bottom:12px;right:10px;width:37%}.kpi{padding:12px}.kpi .flex{font-size:12px}.kpi .delta{font-size:11px}.box{border-radius:13px}.plot{height:177px;margin-left:39px;margin-right:12px}.gridline span{right:calc(100% + 6px);font-size:10px}.legend{gap:10px;font-size:11px}.swatch{width:13px}.chart>.between{flex-wrap:wrap}h2{font-size:16px}.row{grid-template-columns:1fr 1fr .65fr 14px;min-height:62px}.optional{display:none}.listhead{padding-block:12px}.tools{width:100%}.tools input{width:100%;min-width:0}.tools label{min-width:100px}.tools input,.tools select{font-size:16px;min-height:42px}.btn,.square{min-height:42px}.detailtop .square{width:40px;min-height:40px}.top .seller{min-height:40px}.toast{bottom:auto;top:10px}}
+@media(max-width:420px){.row{grid-template-columns:1fr auto 55px 13px;padding-inline:10px;font-size:12px}.avatar{width:31px;height:31px}.row .delta{font-size:11px}.row .user b{font-size:13px}.user{gap:6px}.dates .icon{display:none}.kpi{padding:11px 10px}.seg button{padding:0 8px}.spark{width:33%}.top{padding-inline:13px}.top .mast{gap:3px}.stats{padding:13px}.chart .legend{gap:7px}.kpi .flex{gap:5px}}
+@media(max-width:364px){.toolbar{flex-wrap:wrap;gap:8px}.spark{width:26%}.value{font-size:17px}.row{grid-template-columns:1fr auto 13px}.change{display:none}.kpi .delta{padding-inline:4px}.tools{flex-direction:column}.wrap{padding-inline:10px}.stats dd{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside id="rail" aria-label="셀러 메뉴"></aside>
+<div class="top between mobile"></div>
+<main><div class="wrap">
+<header class="between"><h1 tabindex="-1"></h1><div class="toolbar flex"><div class="dates flex"></div><div class="seg" role="group" aria-label="조회 기간"></div></div></header>
+<div id="content"></div></div></main>
+<dialog id="menu" aria-label="셀러 메뉴"></dialog>
+<dialog id="sheet" aria-label="크리에이터 상세"></dialog>
+<dialog id="guide" aria-label="사용 안내"></dialog>
+<div role="status" class="toast"></div>
+<noscript>대시보드를 보려면 자바스크립트를 켜 주세요.</noscript>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const paths={
+ bag:'M4 8h16l1 13H3L4 8ZM8 10V7a4 4 0 0 1 8 0v3',
+ home:'M3 3h7v8H3zM14 3h7v5h-7zM3 15h7v6H3zM14 12h7v9h-7z',
+ graph:'M3 3v18h18M7 15l4-5 4 2 6-7m-5 0h5v5',
+ users:'M5 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 3q4 1 4 5',
+ save:'M6 3h12q1 0 1 2v16l-7-5-7 5V5q0-2 1-2Z',
+ shop:'M4 13v8h16v-8M5 3h14l3 7q-2 5-7 1-3 4-6 0-4 4-7-1zM10 21v-5h4v5',
+ switch:'M8 9l4-4 4 4m-8 6 4 4 4-4',cal:'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4',
+ menu:'M3 5h18M3 12h18M3 19h18',close:'M6 6l12 12m0-12L6 18',right:'M9 5l7 7-7 7',left:'M15 5l-7 7 7 7',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 9a3 3 0 1 1 5 2c-1.5 1.2-2 1-2 3m0 3v.1',
+ money:'M3 5h18v14H3zM9 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0M6 12h.1m11.8 0h.1',
+ click:'M10 3v3M3 10h3m-1-5 2 2M16 4l-2 2M6 14l-2 2m6-6 3 11 2-4 4 4 2-2-4-4 4-2z',
+ rate:'M5 19 19 5M4 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M14 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ search:'M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6',plus:'M12 4v16M4 12h16',check:'M4 12l5 5L20 6'
+};
+const icon = name => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+const square = (key,label) => `<button class="square" data-do="${key}" aria-label="${label}">${icon(key)}</button>`;
+const colors=['#ffd6cb','#c8e5fc','#f7dfab','#bce9dc','#ecd8f8','#ffe3ac','#d3dcff','#fdd3e8'];
+function avatar(i){
+ const hair=['#392a34','#242d43','#783f33','#31262e','#4c3032','#30262c','#a85e45','#462827'][i];
+ const skin=['#ffc298','#e49d72','#ffceaa','#bc7958'][i%4];
+ const shirt=['#dd4c63','#37689b','#fff7e3','#157b73','#7c639f','#bb5e41','#304367','#cb4063'][i];
+ return `<svg class="avatar" aria-hidden="true" viewBox="0 0 80 80">
+ <path fill="${colors[i]}" d="M0 0h80v80H0z"/>
+ <g transform="rotate(${i%2?6:-7} 40 42)">
+ ${i%3===2?`<circle cx="52" cy="16" r="13" fill="${hair}"/>`:''}
+ <path fill="${hair}" d="M17 38C11 1 68-2 63 39L${i%2?'58 50H21':'69 69H10'}Z"/>
+ <path fill="${shirt}" d="M9 86Q11 60 40 59T71 86Z"/>
+ <path fill="${skin}" d="M33 50v13q7 8 14 0V50M22 34q-9-2-4 8 2 4 6 3m34-11q9-2 4 8-2 4-6 3"/>
+ <ellipse cx="40" cy="38" rx="19" ry="21" fill="${skin}"/>
+ <path fill="${hair}" d="${['M19 39Q14 11 41 11 65 13 60 39L46 23Q37 33 19 35Z','M18 36Q12 6 40 11 66 5 61 38L54 27 42 30 44 24Q32 32 18 36Z','M18 37Q12 9 40 11 67 10 61 37L55 30H41L39 25 37 30H24Z'][i%3]}"/>
+ <g fill="#39242c"><ellipse cx="32" cy="39" rx="1.6" ry="2.4"/><ellipse cx="48" cy="39" rx="1.6" ry="2.4"/></g>
+ <path stroke="#964941" stroke-width="1.8" fill="none" stroke-linecap="round" d="M36 48q4 4 8 0"/>
+ <path stroke="#e16b6e" opacity=".55" stroke-width="4" stroke-linecap="round" d="M27 44h3m20 0h3"/>
+ ${i%4===1?'<path fill="none" stroke="#353540" stroke-width="1.5" d="M24 39a7 6 0 1 0 14 0 7 6 0 1 0-14 0m14 0h4m0 0a7 6 0 1 0 14 0 7 6 0 1 0-14 0"/>':''}
+ </g></svg>`;
+}
+const routes={overview:['성과 개요','home'],gmv:['GMV 분석','graph'],creators:['크리에이터','users'],saved:['협업 목록','save']};
+const sellers=['뷰티 셀러','리빙 셀러','패션 셀러'];
+const names=['살구빛','온하루','소다구름','한낮별','여름눈','모래달','보리잎','노을결'];
+const topics=[['스킨케어','클린 뷰티','메이크업','헤어 케어'],['홈 카페','수납','주방용품','인테리어'],['데일리 룩','잡화','아웃도어','스타일링']];
+const channels=['숏폼 영상','라이브','상품 쇼케이스'];
+const inks=['#ee426c','#1fb4b1','#f0b553'];
+const stages=['검토 중','샘플 준비','콘텐츠 기획','검토 완료'];
+const metrics={gmv:['총 거래액 (GMV)','money','#eb3e68'],orders:['주문 수','bag','#119e99'],clicks:['상품 클릭 수','click','#557edb'],rate:['구매 전환율','rate','#d98925']};
+const saved=sellers.map(()=>new Map());
+const state={seller:0,days:14,route:'overview',metric:'gmv',query:'',sort:'gmv',selected:null};
+const marks=()=>saved[state.seller];
+const num=n=>Math.round(n).toLocaleString('ko-KR');
+const format=(k,n)=>k==='gmv'?'₩'+num(n):k==='rate'?n.toFixed(2)+'%':num(n);
+const sum=(list,key)=>list.reduce((n,o)=>n+o[key],0);
+const date=d=>d<=30?`5/${d+1}`:`6/${d-30}`;
+const diff=(a,b)=>(a/b-1)*100;
+function delta(n){return `<span class="delta ${n<0?'neg':''}" aria-label="직전 기간 대비 ${n.toFixed(1)}%">${n<0?'↓':n>0?'↑':'–'} ${Math.abs(n).toFixed(1)}%</span>`}
+// 날짜·셀러·크리에이터 조합마다 고정된 가상 집계만 생성한다.
+function total(rows){
+ const orders=sum(rows,'orders'), clicks=sum(rows,'clicks');
+ return {gmv:sum(rows,'gmv'),orders,clicks,rate:orders/clicks*100,
+  mix:channels.map((_,i)=>rows.reduce((s,r)=>s+r.mix[i],0))};
+}
+function records(s,i,d){
+ const wave=[75,96,85,106,120,91,99,113,88,97,130,114,123,144,101,122,115,156,133,119,151,174,138,147,192,163,176,212];
+ const season=wave[(d+24+s*5)%28]/135;
+ const factor=[1,.83,.72,.6,.52,.43,.32,.24][(i+3*s)%8];
+ const lift=d>=47?[1.21,.84,.65,1.06,1,.92,.63,1.14][i]:1;
+ const noise=Math.sin(i*4.6+d*1.9+s)*.24+Math.cos(i+d*.67)*.13;
+ const orders=Math.max(1,Math.round((1+noise)*season*factor*lift*[24,16,28][s]));
+ const clicks=Math.round(orders*(22+5*Math.cos(d*.6+i)+i*1.7+2*Math.sin(d*.9)));
+ const gmv=orders*([29600,43800,35600][s]+i*500+Math.round(22*Math.sin(d+i))*100);
+ const short=Math.round(gmv*(.56-.11*(i%3)+.08*Math.sin(d+i)));
+ const live=Math.round(gmv*(.28+.13*(i%3)+.04*Math.cos(d+i)));
+ return {gmv,orders,clicks,mix:[short,live,gmv-short-live]};
+}
+function analyze(){
+ const {days:n,seller:s}=state;
+ const people=names.map((name,i)=>{
+  const rows=Array.from({length:n*2},(_,t)=>records(s,i,61-2*n+t));
+  const now=total(rows.slice(n)), prev=total(rows.slice(0,n));
+  return {i,name,topic:topics[s][i%4],rows,...now,growth:diff(now.gmv,prev.gmv)};
+ });
+ const daily=people[0].rows.map((_,t)=>total(people.map(p=>p.rows[t])));
+ const current=daily.slice(n), prior=daily.slice(0,n);
+ return {people,current,prior,now:total(current),prev:total(prior)};
+}
+let data=analyze();
+const mobile=matchMedia('(max-width:940px)'), narrow=matchMedia('(max-width:1120px)');
+const rail=$('#rail'), menu=$('#menu'), sheet=$('#sheet'), guide=$('#guide');
+function switcher(){return `<label class="seller"><span class="store">${icon('shop')}</span><span><small>셀러 전환</small><strong>${sellers[state.seller]}</strong></span>${icon('switch')}
+ <select aria-label="셀러 전환" data-switch>${sellers.map((s,i)=>`<option value="${i}" ${state.seller===i?'selected':''}>${s}</option>`).join('')}</select></label>`}
+function navigation(){
+ rail.innerHTML=`<div class="between"><strong class="mast flex"><span class="square">${icon('bag')}</span>셀러 센터</strong><div class="mobile">${square('close','메뉴 닫기')}</div></div>${switcher()}
+ <nav aria-label="화면 이동">${Object.entries(routes).map(([key,[name,glyph]])=>`${key==='overview'?'<p>분석</p>':key==='creators'?'<p>파트너 관리</p>':''}<a href="#${key}" ${key===state.route?'aria-current="page"':''}>${icon(glyph)}${name}${key==='saved'?`<span class="counter">${marks().size}</span>`:''}</a>`).join('')}</nav>
+ <div class="foot"><button class="flex" data-do="guide">${icon('help')}사용 안내</button><div class="demo flex"><i class="dot"></i>오프라인 데모</div></div>`;
+ $('.top').innerHTML=`<div class="flex mast">${square('menu','메뉴 열기')}<b>셀러 센터</b></div>${switcher()}`;
+}
+function period(){
+ $('.dates').innerHTML=`${icon('cal')} 2026. 06. ${String(31-state.days).padStart(2,'0')} – 06. 30`;
+ $('.seg').innerHTML=[7,14,30].map(d=>`<button data-days="${d}" aria-pressed="${d===state.days}">${d}일</button>`).join('');
+}
+// 곡선은 이웃한 두 점의 범위 안에서만 보간한다.
+function line(vals,lo,hi){
+ const y=v=>100-(v-lo)/(hi-lo||1)*100;
+ const step=600/(vals.length-1);
+ return vals.reduce((path,v,i)=>{
+  const x=i*step, c=x-step*.39;
+  return i?`${path} C${x-step*.61} ${y(vals[i-1])} ${c} ${y(v)} ${x} ${y(v)}`:`M0 ${y(v)}`;
+ },'');
+}
+function gradient(id,color){return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".22"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>`}
+function kpis(){return `<div class="kpis">${Object.entries(metrics).map(([k,[name,glyph,tone]])=>{
+ const values=data.current.map(r=>r[k]), path=line(values,Math.min(...values)*.94,Math.max(...values)*1.02);
+ return `<button class="box kpi" data-metric="${k}" style="--tone:${tone}" aria-pressed="${state.metric===k}">
+ <span class="flex">${icon(glyph)}${name}</span><b class="value">${format(k,data.now[k])}</b>${delta(diff(data.now[k],data.prev[k]))}
+ <svg class="spark" aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none">${gradient(k,tone)}<path fill="url(#${k})" d="${path}V100H0Z"/><path d="${path}" vector-effect="non-scaling-stroke" fill="none" stroke="${tone}" stroke-width="2"/></svg></button>`;
+ }).join('')}</div>`}
+function chart(){
+ const {metric:k,days:n}=state;
+ const now=data.current.map(d=>d[k]), prev=data.prior.map(d=>d[k]);
+ const max=Math.max(...now,...prev), unit=k==='gmv'?100000:k==='rate'?.25:k==='orders'?10:100;
+ const top=Math.ceil(max/4/unit)*4*unit, path=line(now,0,top);
+ const axis=v=>k==='gmv'&&v?num(v/10000)+'만':k==='rate'?v+'%':num(v);
+ const ticks=innerWidth<550?4:7;
+ return `<section class="box chart"><div class="between"><h2>${k==='gmv'?'GMV':metrics[k][0]} 추이</h2><div class="legend flex"><span class="flex"><i class="swatch"></i>선택 기간</span><span class="flex"><i class="swatch past"></i>직전 기간</span></div></div>
+ <div class="plot" data-top="${top}" tabindex="0" role="slider" aria-label="일별 ${metrics[k][0]} 비교" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${n}">
+ ${[0,1,2,3,4].map(i=>`<div class="gridline" style="bottom:${i*25}%"><span>${axis(top*i/4)}</span></div>`).join('')}
+ <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">${gradient('shade','#ef4267')}<path d="${path} V100 H0Z" fill="url(#shade)"/>
+ <path d="${line(prev,0,top)}" fill="none" stroke="#159f9e" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+ <path d="${path}" fill="none" stroke="#ee426c" stroke-width="2.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+ ${Array.from({length:ticks},(_,t)=>Math.round((n-1)*t/(ticks-1))).map(i=>`<span class="tick" style="left:${i*100/(n-1)}%">${date(61-n+i)}</span>`).join('')}
+ <div class="probe" hidden><i></i></div><div class="tip" hidden></div></div></section>`;
+}
+function bindChart(){
+ const plot=$('.plot'); if(!plot)return;
+ const probe=$('.probe'),tip=$('.tip'),{days:n,metric:k}=state;
+ function show(i){
+  const pos=i/(n-1)*100, day=61-n+i;
+  const a=format(k,data.current[i][k]),b=format(k,data.prior[i][k]);
+  plot.setAttribute('aria-valuenow',i+1);plot.setAttribute('aria-valuetext',`${date(day)} ${a}, 직전 ${date(day-n)} ${b}`);
+  probe.hidden=tip.hidden=false;
+  probe.style.left=pos+'%';probe.firstElementChild.style.bottom=`${data.current[i][k]/plot.dataset.top*100}%`;
+  tip.innerHTML=`<div class="between"><span>${date(day)}</span><b>${a}</b></div><div class="between"><small>${date(day-n)}</small><small>${b}</small></div>`;
+  const x=plot.clientWidth*pos/100;
+  tip.style.left=Math.max(-10,Math.min(plot.clientWidth-tip.offsetWidth+8,pos>50?x-tip.offsetWidth-12:x+12))+'px';
+ }
+ plot.onpointermove=plot.onpointerdown=e=>show(Math.min(n-1,Math.max(0,Math.round((e.clientX-plot.getBoundingClientRect().left)/plot.clientWidth*(n-1)))));
+ plot.onpointerleave=e=>{if(e.pointerType!=='touch')probe.hidden=tip.hidden=true};
+ plot.onblur=()=>probe.hidden=tip.hidden=true;
+ plot.onfocus=()=>{if(plot.matches(':focus-visible'))show(+plot.getAttribute('aria-valuenow')-1)};
+ plot.onkeydown=e=>{
+  const i=+plot.getAttribute('aria-valuenow')-1;
+  const next={ArrowLeft:i-1,ArrowDown:i-1,ArrowRight:i+1,ArrowUp:i+1,Home:0,End:n-1}[e.key];
+  if(next!==undefined){e.preventDefault();show(Math.min(n-1,Math.max(0,next)))}
+  if(e.key==='Escape')probe.hidden=tip.hidden=true;
+ };
+}
+function visible(){
+ const {route,query,sort}=state;
+ const rows=data.people.filter(p=>(route!=='saved'||marks().has(p.i))&&[p.name,p.topic].some(v=>v.includes(query.trim())));
+ rows.sort((a,b)=>b[sort]-a[sort]);
+ return route==='overview'?rows.slice(0,5):rows;
+}
+function list(){
+ const simple=state.route==='overview'||state.route==='gmv';
+ return `<section class="box"><div class="between listhead"><h2>${state.route==='saved'?'협업 크리에이터':simple?'크리에이터별 GMV':'크리에이터 성과'}</h2>
+ ${simple?`<a class="flex link" href="#creators">전체 보기${icon('right')}</a>`:`<div class="tools"><label class="flex">${icon('search')}<input type="search" aria-label="이름 또는 분야 검색" placeholder="이름 또는 분야" autocomplete="off"></label>
+ <select aria-label="정렬 기준" id="sort">${Object.entries({gmv:'GMV순',orders:'주문순',rate:'전환율순',growth:'성장률순'}).map(([key,v])=>`<option value="${key}" ${key===state.sort?'selected':''}>${v}</option>`).join('')}</select></div>`}</div><div id="rows"></div></section>`;
+}
+function rowsHTML(rows){
+ const savedPage=state.route==='saved';
+ if(!rows.length)return `<div class="empty">${savedPage&&!marks().size?'아직 협업 목록이 비어 있어요.<a class="btn" href="#creators">크리에이터 찾기</a>':'조건에 맞는 크리에이터가 없어요.<button class="btn" data-do="clear">검색 지우기</button>'}</div>`;
+ return `<div class="row head"><span>크리에이터</span><span>GMV</span><span class="optional">주문</span><span class="optional">전환율</span><span class="change">증감률</span></div>`+rows.map(p=>`
+ <button class="row" data-person="${p.i}" aria-pressed="${p.i===state.selected}"><span class="user">${avatar(p.i)}<span><b>${p.name}</b><small>${savedPage?stages[marks().get(p.i)]:p.topic}</small></span></span>
+ <b class="amount">${format('gmv',p.gmv)}</b><span class="optional">${num(p.orders)}</span><span class="optional">${format('rate',p.rate)}</span><span class="change">${delta(p.growth)}</span>${icon('right')}</button>`).join('');
+}
+function breakdown(){
+ return `<section class="box breakdown"><h2>채널별 GMV</h2>${data.now.mix.map((v,i)=>`<div class="between"><span>${channels[i]}</span><strong>${format('gmv',v)} · ${(v/data.now.gmv*100).toFixed(1)}%</strong></div><div class="bar"><div style="width:${v/data.now.gmv*100}%;background:${inks[i]}"></div></div>`).join('')}</section>`;
+}
+function detail(p){
+ if(!p)return '<div class="box empty">목록에서 크리에이터를 선택하세요.</div>';
+ const added=marks().has(p.i), share=p.gmv/data.now.gmv*100;
+ const mix=p.mix.map(v=>v/p.gmv*100), best=channels[mix.indexOf(Math.max(...mix))];
+ const advice=p.rate>=data.now.rate?`전환율이 셀러 평균(${format('rate',data.now.rate)}) 이상이에요. ${best} 중심의 후속 협업을 검토해 보세요.`:`전환율이 셀러 평균(${format('rate',data.now.rate)})보다 낮아요. ${best}에서 상품을 소개하는 방식을 점검해 보세요.`;
+ return `<section class="detail box"><div class="wash"></div><div class="detailtop between"><h2>크리에이터 상세</h2><div class="flex">${square('left','이전 크리에이터')}${square('right','다음 크리에이터')}${narrow.matches?square('close','상세 닫기'):''}</div></div>
+ <div class="portrait">${avatar(p.i)}<h3>${p.name}</h3><p>${p.topic} · ${state.days}일 성과</p></div>
+ <div class="details"><dl class="stats">${[['GMV',format('gmv',p.gmv)],['GMV 기여도',share.toFixed(1)+'%'],['주문 수',num(p.orders)+'건'],['구매 전환율',format('rate',p.rate)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+ <div class="mix"><h3>채널별 GMV 비중</h3><div class="strip">${mix.map((v,i)=>`<span style="flex:${v};background:${inks[i]}"></span>`).join('')}</div>
+ ${mix.map((v,i)=>`<div class="between channel"><span class="flex"><i class="dot" style="background:${inks[i]}"></i>${channels[i]}</span><b>${v.toFixed(1)}%</b></div>`).join('')}</div>
+ ${added?`<div class="progress"><label for="stage">협업 단계</label><select id="stage">${stages.map((label,i)=>`<option value="${i}" ${marks().get(p.i)===i?'selected':''}>${label}</option>`).join('')}</select></div>`:`<p class="note"><b>협업 포인트</b><br>${advice}</p>`}
+ <button class="btn ${added?'':'primary'}" data-do="save">${icon(added?'check':'plus')}${added?'협업 목록에서 제외':'협업 목록에 추가'}</button></div></section>`;
+}
+function refresh(){
+ const rows=visible();
+ let person=rows.find(p=>p.i===state.selected)||rows[0];
+ state.selected=person?.i??null;
+ $('#rows').innerHTML=rowsHTML(rows);
+ if(!person)sheet.close();
+ const panel=narrow.matches?sheet:$('#dock');
+ if(!narrow.matches||sheet.open){
+  const toast=panel.querySelector('.toast');
+  panel.innerHTML=detail(person);if(toast)panel.append(toast);
+  if(rows.length===1)panel.querySelectorAll('[data-do=left],[data-do=right]').forEach(b=>b.remove());
+ }
+}
+function draw(){
+ const title=routes[state.route][0];
+ document.title=title+' · '+sellers[state.seller];$('h1').textContent=title;
+ navigation();period();
+ const analysis=['overview','gmv'].includes(state.route);
+ $('#content').innerHTML=`${analysis?kpis():''}<div class="columns"><div class="stack">${analysis?chart():''}${state.route==='gmv'?breakdown():''}${list()}</div><aside id="dock" aria-label="선택한 크리에이터"></aside></div>`;
+ const search=$('input');if(search)search.value=state.query;
+ bindChart();refresh();
+}
+function route(){
+ const key=location.hash.slice(1);
+ state.route=Object.hasOwn(routes,key)?key:'overview';
+ if(key!==state.route)history.replaceState(null,'','#overview');
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+ Object.assign(state,{sort:'gmv',query:'',selected:null,metric:'gmv'});
+ draw();scrollTo(0,0);
+}
+let timer;
+function notify(message){
+ const toast=$('.toast');(sheet.open?sheet:document.body).append(toast);
+ toast.textContent=message;clearTimeout(timer);timer=setTimeout(()=>toast.textContent='',2100);
+}
+function focusAt(selector){$(selector)?.focus({preventScroll:true})}
+function choose(i){
+ state.selected=i;
+ if(narrow.matches&&!sheet.open){sheet.innerHTML=detail(data.people[i]);sheet.showModal();sheet.scrollTop=0}
+ refresh();
+ if(sheet.open)focusAt('#sheet [data-do=close]');else focusAt(`[data-person="${i}"]`);
+}
+function resetMenu(){if(!menu.open)document.body.prepend(rail)}
+menu.onclose=resetMenu;
+sheet.onclose=()=>{
+ const toast=sheet.querySelector('.toast');if(toast){toast.textContent='';document.body.append(toast)}
+ sheet.replaceChildren();focusAt(`[data-person="${state.selected}"]`);
+};
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{
+ const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();
+});
+const actions={
+ menu(){menu.append(rail);menu.showModal()},
+ close(){document.querySelector('dialog[open]')?.close()},
+ guide(){
+  if(menu.open)menu.close();
+  guide.innerHTML=`<div class="between"><h2>사용 안내</h2>${square('close','안내 닫기')}</div>
+  <p>셀러와 기간을 선택하고 지표 카드를 눌러 일별 추이를 확인하세요. 증감률은 직전 같은 길이의 기간과 비교한 값입니다.</p>
+  <p>GMV는 주문 금액의 합계로, 정산액과 다릅니다. 구매 전환율은 주문 수를 상품 클릭 수로 나눈 비율입니다.</p>
+  <p>크리에이터를 선택해 채널별 실적을 확인하고 협업 목록에 추가하세요. 협업 단계는 셀러별로 관리합니다.</p>
+  <p>모든 수치는 가상입니다. 외부로 전송하지 않으며 새로고침하면 목록과 설정이 초기화됩니다.</p>`;guide.showModal();
+ },
+ clear(){state.query='';$('input').value='';refresh();focusAt('input')},
+ left(){step(-1)},right(){step(1)},
+ save(){
+  const i=state.selected, added=marks().has(i), name=names[i];
+  if(added)marks().delete(i);else marks().set(i,0);
+  $('.counter').textContent=marks().size;
+  refresh();notify(name+(added?' · 협업 목록에서 제외했어요.':' · 협업 목록에 추가했어요.'));
+  focusAt(added&&state.route==='saved'?(sheet.open?'#sheet [data-do=close]':'#rows [aria-pressed=true],#rows a'):'[data-do=save]');
+ }
+};
+function step(by){
+ const rows=visible(),idx=rows.findIndex(p=>p.i===state.selected);
+ state.selected=rows[(idx+by+rows.length)%rows.length].i;refresh();focusAt(`[data-do=${by<0?'left':'right'}]`);
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button,a');if(!el)return;
+ const a=el.dataset;
+ if(el.matches('a')){if(menu.open)menu.close();return}
+ if(a.do)actions[a.do]();
+ if(a.person!==undefined)choose(+a.person);
+ if(a.days){state.days=+a.days;data=analyze();draw();focusAt(`[data-days="${state.days}"]`)}
+ if(a.metric){state.metric=a.metric;draw();focusAt(`[data-metric="${state.metric}"]`)}
+});
+document.addEventListener('input',e=>{if(e.target.matches('input')){state.query=e.target.value;refresh()}});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.matches('[data-switch]')){
+  if(menu.open)menu.close();
+  Object.assign(state,{seller:+el.value,query:'',selected:null});data=analyze();draw();
+  focusAt(mobile.matches?'.top select':'#rail select');scrollTo(0,0);notify(sellers[state.seller]+'로 전환했어요.');
+ }
+ if(el.id==='sort'){state.sort=el.value;state.selected=null;refresh()}
+ if(el.id==='stage'){
+  marks().set(state.selected,+el.value);$('#rows').innerHTML=rowsHTML(visible());notify('협업 단계 · '+stages[+el.value]);
+ }
+});
+mobile.onchange=()=>{menu.close();resetMenu()};
+narrow.onchange=()=>{sheet.close();draw()};
+matchMedia('(max-width:549px)').onchange=()=>{if($('.chart')){$('.chart').outerHTML=chart();bindChart()}};
+window.onhashchange=()=>{route();focusAt('h1')};
+route();
+</script>
+</body>
+</html>
